@@ -1,22 +1,9 @@
 import streamlit as st
 import pandas as pd
 import os
-from dotenv import load_dotenv
-from supabase import create_client, Client
-load_dotenv()
 
+from utils.connection import connection
 st.set_page_config(page_title="Seguimiento de Asesores", page_icon=":material/home:", layout="wide")
-
-url: str = os.environ.get("SUPABASE_URL")
-key: str = os.environ.get("SUPABASE_KEY")
-supabase: Client = create_client(url, key)
-
-if not url:
-    print("Please set your Supabase URL")
-elif not key:
-    print("Please set your Supabase KEY")
-else:
-    print("Supabase connection established")
 
 st.title("Seguimiento de Asesores")
 

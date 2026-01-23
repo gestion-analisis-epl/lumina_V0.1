@@ -1,3 +1,6 @@
+[client]
+showErrorDetails = "none"
+
 [server]
 enableStaticServing = true
 
@@ -32,10 +35,42 @@ family = "Google Sans"
 weight = 900
 
 [theme]
-base = "dark"
-primaryColor = "#CBCBCB"
-backgroundColor = "#4A4A4A"
-textColor = "#FFFFF3"
+base = "light"
+
+primaryColor = "#1F3A5F"
+backgroundColor = "#F6F8FB"
+secondaryBackgroundColor = "#E9EDF3"
+textColor = "#1C1C1C"
+
+redColor = "#C0392B"
+orangeColor = "#D68910"
+yellowColor = "#B7950B"
+blueColor = "#1F3A5F"
+greenColor = "#1E8449"
+violetColor = "#5B2C6F"
+grayColor = "#7B7D7D"
+
+redBackgroundColor = "#FDEDEC"
+orangeBackgroundColor = "#FDF2E9"
+yellowBackgroundColor = "#FEF9E7"
+blueBackgroundColor = "#EBF2FA"
+greenBackgroundColor = "#E9F7EF"
+violetBackgroundColor = "#F4ECF7"
+grayBackgroundColor = "#F2F3F4"
+
+redTextColor = "#922B21"
+orangeTextColor = "#9C640C"
+yellowTextColor = "#7D6608"
+blueTextColor = "#154360"
+greenTextColor = "#145A32"
+violetTextColor = "#4A235A"
+grayTextColor = "#424949"
+
+linkColor = "#1F3A5F"
+linkUnderline = false
+
+codeTextColor = "#145A32"
+codeBackgroundColor = "#F0F3F4"
 
 font = "Google Sans, sans-serif"
 baseFontSize = 16
@@ -43,3 +78,43 @@ baseFontWeight = 300
 headingFont = "Google Sans, sans-serif"
 headingFontSizes = ["2.5rem", "2rem", "1,75rem"]
 headingFontWeights = [700, 500, 400]
+
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+
+borderColor = "#D5DBDB"
+dataframeBorderColor = "#D5DBDB"
+dataframeHeaderBackgroundColor = "#E5E8E8"
+
+showWidgetBorder = true
+showSidebarBorder = true
+
+chartCategoricalColors = [
+  "#1F3A5F",
+  "#5DADE2",
+  "#C0392B",
+  "#F1948A",
+  "#1E8449",
+  "#82E0AA",
+  "#D68910",
+  "#F8C471",
+  "#5B2C6F",
+  "#BFC9CA"
+]
+
+chartSequentialColors = [
+  "#EBF2FA",
+  "#D6EAF8",
+  "#AED6F1",
+  "#85C1E9",
+  "#5DADE2",
+  "#3498DB",
+  "#2E86C1",
+  "#2874A6",
+  "#21618C",
+  "#1B4F72"
+]
+
+
+[secrets]
+files = ["~/.env"]

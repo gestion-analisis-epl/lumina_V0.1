@@ -133,8 +133,31 @@ if event.selection.rows:
         if cancelar:
             st.rerun()
 
-    if st.button("Editar registro seleccionado", type="primary"):
+    editar_btn = st.button(":material/edit: Editar registro seleccionado", type="primary", key="editar_proyecto")
+    if editar_btn:
         actualizar_proy(registro_seleccionado)
+        
+    @st.dialog("Eliminar Proyecto")
+    def eliminar_proyecto(registro):
+        st.write(f'¿Estás seguro de eliminar el proyecto {registro["nombreproy"]} del cliente {registro["clienteproy"]}?')
+        confirmar = st.button("Sí, eliminar", type="primary")
+        cancelar = st.button("Cancelar")
+
+        if confirmar:
+            try:
+                supabase.table("proy").delete().eq("idproy", registro["idproy"]).execute()
+                st.success("Proyecto eliminado correctamente")
+                st.rerun()
+
+            except Exception as e:
+                st.error(e)
+
+        if cancelar:
+            st.rerun()
+    
+    eliminar_btn = st.button(":material/delete: Eliminar registro seleccionado", type="primary", key="eliminar_proyecto")
+    if eliminar_btn:
+        eliminar_proyecto(registro_seleccionado)
 
 else:
     st.info("Selecciona un proyecto para editarlo.")

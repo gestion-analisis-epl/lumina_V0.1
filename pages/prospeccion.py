@@ -112,9 +112,31 @@ if event.selection.rows:
 
         if cancelar:
             st.rerun()
-
-    if st.button("Editar registro seleccionado", type="primary"):
+            
+    editar_btn = st.button(":material/edit: Editar registro seleccionado", type="primary", key="editar_prospecto")
+    if editar_btn:
         actualizar_proyecto(registro_seleccionado)
+        
+    @st.dialog("Eliminar Prospecto")
+    def eliminar_prospecto(registro):
+        st.write(f'¿Estás seguro de eliminar el prospecto {registro["nombrepros"]} con {registro["asesorpros"]}?')
+        confirmar = st.button("Sí, eliminar", type="primary")
+        cancelar = st.button("Cancelar")
+
+        if confirmar:
+            try:
+                supabase.table("prospeccion").delete().eq("idpros", registro["idpros"]).execute()
+                st.success("Prospecto eliminado correctamente")
+                st.rerun()
+            except Exception as e:
+                st.error(e)
+
+        if cancelar:
+            st.rerun()
+    
+    eliminar_btn = st.button(":material/delete: Eliminar registro seleccionado", type="primary", key="eliminar_prospecto")
+    if eliminar_btn:
+        eliminar_prospecto(registro_seleccionado)
 
 else:
     st.info("Selecciona un prospecto de la tabla para editarlo.")

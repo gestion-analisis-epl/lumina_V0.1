@@ -18,13 +18,12 @@ supabase: Client = create_client(url, key)
 response = supabase.table("citas").select("*").execute()
 df = pd.DataFrame(response.data)
 
-
 # Formulario Alta de Citas
 # =========================
-with st.container():
+with st.container(key="formulario_citas"):
     st.write("### Formulario de Citas")
 
-    asesorCita = st.selectbox("Asesor", ASESORES, index=1,)
+    asesorCita = st.selectbox("Asesor", ASESORES)
     fechaCita = st.date_input("Fecha de Cita")
     ultimoContacto = st.date_input("Último Contacto")
     nombreCliente = st.text_input("Prospecto", placeholder="Introduce el nombre del prospecto")
@@ -40,12 +39,12 @@ with st.container():
             try:
                 supabase.table("citas").insert(
                     {
-                        "asesorcita": asesorCita.strip(),
-                        "fechacita": fechaCita.isoformat(),
-                        "ultimocontactocita": ultimoContacto.isoformat(),
-                        "clientecita": nombreCliente.strip().title(),
-                        "giroclientecita": giroCliente.strip().title(),
-                        "accioncita": accionCita.strip().title(),
+                        "asesor_cita": asesorCita.strip(),
+                        "fecha_cita": fechaCita.isoformat(),
+                        "ultimo_contacto_cita": ultimoContacto.isoformat(),
+                        "cliente_cita": nombreCliente.strip().title(),
+                        "giro_cliente_cita": giroCliente.strip().title(),
+                        "accion_cita": accionCita.strip().title(),
                     }
                 ).execute()
 
@@ -66,13 +65,13 @@ event = st.dataframe(
     selection_mode="single-row",
     on_select="rerun",
     column_config={
-        "idcita": "ID",
-        "asesorcita": "Asesor",
-        "fechacita": "Fecha",
-        "ultimocontactocita": "Último Contacto",
-        "clientecita": "Prospecto",
-        "giroclientecita": "Giro",
-        "accioncita": "Acción"
+        "id_cita": "ID",
+        "asesor_cita": "Asesor",
+        "fecha_cita": "Fecha",
+        "ultimo_contacto_cita": "Último Contacto",
+        "cliente_cita": "Prospecto",
+        "giro_cliente_cita": "Giro",
+        "accion_cita": "Acción"
     }
 )
 
@@ -83,18 +82,17 @@ if event.selection.rows:
     fila_idx = event.selection.rows[0]
     registro_seleccionado = df.iloc[fila_idx]
 
-    st.success(f'Cita seleccionada: {registro_seleccionado["clientecita"]} con {registro_seleccionado["asesorcita"]}')
+    st.success(f'Cita seleccionada: {registro_seleccionado["cliente_cita"]} con {registro_seleccionado["asesor_cita"]} en {registro_seleccionado["fecha_cita"]}')
 
     @st.dialog("Editar Cita")
     def actualizar_cita(registro):
-        st.write(f'**Editando:** {registro["asesorcita"]} - {registro["clientecita"]}')
-
+        st.write(f'**Editando:** {registro["asesor_cita"]} - {registro["cliente_cita"]}')
         asesorCita = st.selectbox("Asesor", ASESORES, index=1,)
-        fechaCita = st.date_input("Fecha de Cita", value=pd.to_datetime(registro["fechacita"]))
-        ultimoContacto = st.date_input("Último Contacto", value=pd.to_datetime(registro["ultimocontactocita"]))
-        nombreCliente = st.text_input("Prospecto", value=registro["clientecita"])
-        giroCliente = st.text_input("Giro", value=registro["giroclientecita"])
-        accionCita = st.text_area("Acción a seguir", value=registro["accioncita"])
+        fechaCita = st.date_input("Fecha de Cita", value=pd.to_datetime(registro["fecha_cita"]))
+        ultimoContacto = st.date_input("Último Contacto", value=pd.to_datetime(registro["ultimo_contacto_cita"]))
+        nombreCliente = st.text_input("Prospecto", value=registro["cliente_cita"])
+        giroCliente = st.text_input("Giro", value=registro["giro_cliente_cita"])
+        accionCita = st.text_area("Acción a seguir", value=registro["accion_cita"])
         guardar = st.button("Guardar cambios", icon=":material/save:")
         cancelar = st.button("Cancelar", icon=":material/cancel:")
 
@@ -105,14 +103,14 @@ if event.selection.rows:
                 try:
                     supabase.table("citas").update(
                         {
-                            "asesorcita": asesorCita.strip(),
-                            "fechacita": fechaCita.isoformat(),
-                            "ultimocontactocita": ultimoContacto.isoformat(),
-                            "clientecita": nombreCliente.strip().title(),
-                            "giroclientecita": giroCliente.strip().title(),
-                            "accioncita": accionCita.strip().title(),
+                            "asesor_cita": asesorCita.strip(),
+                            "fecha_cita": fechaCita.isoformat(),
+                            "ultimo_contacto_cita": ultimoContacto.isoformat(),
+                            "cliente_cita": nombreCliente.strip().title(),
+                            "giro_cliente_cita": giroCliente.strip().title(),
+                            "accion_cita": accionCita.strip().title(),
                         }
-                    ).eq("idcita", registro["idcita"]).execute()
+                    ).eq("id_cita", registro["id_cita"]).execute()
 
                     st.success("Cita actualizada correctamente")
                     st.rerun()
@@ -122,9 +120,31 @@ if event.selection.rows:
 
         if cancelar:
             st.rerun()
-
-    if st.button("Editar registro seleccionado", type="primary"):
+            
+    editar_btn = st.button(":material/edit: Editar", type="primary", key="editar_cita")
+    if editar_btn:
         actualizar_cita(registro_seleccionado)
+            
+    @st.dialog("Eliminar Cita")
+    def eliminar_cita(registro):
+        st.write(f'¿Estás seguro de eliminar la cita de {registro["cliente_cita"]} con {registro["asesor_cita"]}?')
+        confirmar = st.button("Sí, eliminar", type="primary")
+        cancelar = st.button("Cancelar")
+
+        if confirmar:
+            try:
+                supabase.table("citas").delete().eq("id_cita", registro["id_cita"]).execute()
+                st.success("Cita eliminada correctamente")
+                st.rerun()
+            except Exception as e:
+                st.error(e)
+
+        if cancelar:
+            st.rerun()
+            
+    eliminar_btn = st.button(":material/delete: Eliminar", type="primary", key="eliminar_cita")
+    if eliminar_btn:
+        eliminar_cita(registro_seleccionado)
 
 else:
     st.info("Selecciona una cita para editarla.")
