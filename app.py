@@ -8,7 +8,7 @@ st.set_page_config(page_title="Seguimiento de Asesores", page_icon=":material/ho
 st.title("Seguimiento de Asesores")
 
 with st.sidebar:
-    st.image('img/logo lumina blanco.png', width=200)
+    st.image('img/logo lumina color.png', width=200)
     st.write("## :material/lightbulb_2: Lúmina CRM")
     
 dashboard_page = st.Page(page='pages/dashboard.py', title='Dashboard', icon=':material/bar_chart:')

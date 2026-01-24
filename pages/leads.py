@@ -11,6 +11,7 @@ from utils.opciones import (
     STATUS_ACTUAL_LEADS,
     TIPO_PROYECTO_LEADS
 )
+from st_material_table import st_material_table
 
 # =========================
 # CONFIG
@@ -103,11 +104,57 @@ with st.container():
 # =========================
 st.write("### Leads registrados")
 
+def color_status_lead(valor):
+    if pd.isna(valor):
+        return ''
+    if valor == "Seguimiento":
+        color = 'background-color: blue; color: white; font-weight: bold'
+    elif valor == "Volver a Contactar":
+        color = "background-color: #56CCF2; color: black; font-weight: bold"
+    elif valor == "Fin de Prospección":
+        color = "background-color: #828282; color: white; font-weight: bold"
+    elif valor == "Proyecto Vendido":
+        color = "background-color: lightgreen; color: black; font-weight: bold"
+    elif valor == "Proyecto en Stand By":
+        color = "background-color: #F2C94C; color: black; font-weight: bold"
+    elif valor == "Proyecto Cancelado":
+        color = "background-color: #EB5757; color: black; font-weight: bold"
+    elif valor == "Proveedor":
+        color = "background-color: #9B51E0; color: black; font-weight: bold"
+    elif valor == "Datos Falsos":
+        color = "background-color: #4F4F4F; color: white; font-weight: bold"
+    elif valor == "Buscan Empleo":
+        color = "background-color: #BDBDBD; color: black; font-weight: bold"
+    return color
+
+df_color = df_leads.style.map(color_status_lead, subset=["statuslead"])
+
 event = st.dataframe(
-    df_leads,
+    df_color,
     hide_index=True,
     selection_mode="single-row",
-    on_select="rerun"
+    on_select="rerun",
+    column_config={
+        "idlead": "ID",
+        "statuslead": "Estatus",
+        "tipoorigenlead": "Origen",
+        "tipoexpolead": "Tipo Expo",
+        "nombreclientelead": "Nombre Cliente",
+        "empresalead": "Empresa",
+        "fechacontactolead": "Fecha Contacto",
+        "numtellead": "Teléfono",
+        "correolead": "Correo",
+        "cdorigenlead": "Estado Origen",
+        "cdintereslead": "Estado Interes",
+        "productointereslead": "Productos Interes",
+        "tipoproyectolead": "Tipo Proyecto",
+        "ejecutivolead": "Ejecutivo Asignado",
+        "foliocotlead": "Folio de Cotización",
+        "foliofactlead": "Folio de Facturación",
+        "productovendidolead": "Productos Vendidos",
+        "fechaventalead": "Fecha de Venta",
+        "montoventalead": "Monto de Venta"
+    },
 )
 
 # =========================
@@ -135,7 +182,16 @@ if event.selection.rows:
             st.dataframe(df_seg, hide_index=True)
         else:
             st.info("Sin seguimiento")
-
+            
+    @st.dialog("Información de Lead")
+    def ver_detalles_lead(registro):
+        st.write(f'## **Detalles de Lead**')
+        nombre_cliente_lead = st.write(f'**Nombre:** {registro["nombreclientelead"]}')
+        empresa_lead = st.write(f'**Empresa:** {registro["empresalead"]}')
+        num_tel_lead = st.write(f'**Teléfono:** {registro["numtellead"]}')
+        correo_lead = st.write(f'**Correo:** {registro["correolead"]}')
+        cd_origen_lead = st.write(f'**Estado de Origen:** {registro["cdorigenlead"]}')
+        
     @st.dialog("Editar Lead")
     def editar_lead(registro):
         nombreClienteLead = st.text_input("Nombre del cliente", registro["nombreclientelead"])
@@ -202,9 +258,14 @@ if event.selection.rows:
 
         if col2.button("Cancelar"):
             st.rerun()
-
-    if st.button("Editar lead seleccionado", type="primary"):
+            
+    editar_btn = st.button(":material/edit: Editar", type="primary", key="editar_lead")
+    if editar_btn:
         editar_lead(lead)
+    
+    ver_lead_btn = st.button(":material/visibility: Ver detalles", type="primary", key="ver_lead")
+    if ver_lead_btn:
+        ver_detalles_lead(lead)
 
 else:
     st.info("Selecciona un lead para ver o editar.")

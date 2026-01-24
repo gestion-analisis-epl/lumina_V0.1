@@ -59,8 +59,26 @@ with st.container(key="formulario_citas"):
 # =========================
 st.write("### Información de Citas Programadas")
 
+def color_contacto(valor):
+    if pd.isna(valor):
+        return ''
+    
+    fecha = pd.to_datetime(valor)
+    dias = (pd.Timestamp.now() - fecha).days
+    
+    if dias <= 7:
+        color = 'background-color: lightgreen; color: black; font-weight: bold'
+    if dias > 7 and dias <= 30:
+        color = "background-color: orange; color: black; font-weight: bold"
+    else:
+        color = "background-color: red; color: white; font-weight: bold;"
+        
+    return color
+
+df_color = df.style.map(color_contacto, subset=["ultimo_contacto_cita"])
+
 event = st.dataframe(
-    df,
+    df_color,
     hide_index=True,
     selection_mode="single-row",
     on_select="rerun",
