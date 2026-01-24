@@ -11,7 +11,6 @@ from utils.opciones import (
     STATUS_ACTUAL_LEADS,
     TIPO_PROYECTO_LEADS
 )
-from st_material_table import st_material_table
 
 # =========================
 # CONFIG
